@@ -1,15 +1,29 @@
 // SPDX-License-Identifier: GPL-2.0
 
+#include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
-#include <linux/types.h>
-#include <linux/errno.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
+
+#if !defined(__has_include) || __has_include(<endian.h>)
 #include <endian.h>
+#elif __has_include(<sys/endian.h>)
+#include <sys/endian.h>
+#elif __has_include(<libkern/OSByteOrder.h>)
+#include <libkern/OSByteOrder.h>
+#define htole16(x) OSSwapHostToLittleInt16(x)
+#elif defined(__LITTLE_ENDIAN__)
+#define htole16(x) ((uint16_t)(x))
+#elif defined(__BIG_ENDIAN__)
+static uint16_t htole16(uint16_t x) { return x << 8 | x >> 8; }
+#else
+#include <endian.h>
+#endif
 
 #include "phy_patch.h"
 
-int phy_patch_op(rt_phy_patch_db_t *pPhy_patchDb, struct phy_device *phydev, __u8 patch_op, __u16 portmask, __u16 pagemmd, __u16 addr, __u8 msb, __u8 lsb, __u16 data)
+int phy_patch_op(rt_phy_patch_db_t *pPhy_patchDb, struct phy_device *phydev, uint8_t patch_op, uint16_t portmask, uint16_t pagemmd, uint16_t addr, uint8_t msb, uint8_t lsb, uint16_t data)
 {
     rtk_hwpatch_mainline_t op;
 
@@ -64,8 +78,8 @@ static int _phy_patch_process(struct phy_device *phydev, rtk_hwpatch_t *pPatch, 
 static int phy_patch(struct phy_device *phydev)
 {
 	int ret = 0;
-	__u32 i = 0;
-	__u8 patch_type = 0;
+	uint32_t i = 0;
+	uint8_t patch_type = 0;
 	rt_phy_patch_db_t *pPatchDb = NULL;
 
 	PHYPATCH_DB_GET(phydev, pPatchDb);

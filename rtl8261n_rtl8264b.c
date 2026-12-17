@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0
 
+#include <errno.h>
 #include <stdio.h>
-#include <linux/types.h>
-#include <linux/errno.h>
 #include <string.h>
+#include <stdint.h>
 #include <stdlib.h>
 
 #include "phy_patch.h"
@@ -222,7 +222,7 @@ static int _phy_rtl826x_flow_pi(struct phy_device *phydev)
 	return 0;
 }
 
-static int phy_patch_rtl826x_flow(struct phy_device *phydev, __u8 flow_id)
+static int phy_patch_rtl826x_flow(struct phy_device *phydev, uint8_t flow_id)
 {
     int ret = 0;
 
